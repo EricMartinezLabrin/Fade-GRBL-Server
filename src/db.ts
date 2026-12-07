@@ -9,7 +9,8 @@ export class Db extends PrismaClient implements OnModuleDestroy {
  async onModuleDestroy() { await this.$disconnect(); }
  async locked<T>(key: string, work: (tx: Tx) => Promise<T>): Promise<T> {
  return this.$transaction(async tx => {
- await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
+ // PostgreSQL returns void for this lock; Prisma's pg adapter needs a supported result type.
+ await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))::text`;
  return work(tx);
  }, { timeout: 15000, maxWait: 10000 });
  }

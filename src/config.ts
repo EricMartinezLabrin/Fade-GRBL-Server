@@ -30,7 +30,7 @@ export class Config {
   void this.databaseUrl; void this.encryptionKey; void this.privateKey;
   const origin = new URL(this.required('PUBLIC_ORIGIN'));
   if (origin.protocol !== 'https:' || origin.pathname !== '/' || origin.search || origin.hash || origin.username) throw new Error('PUBLIC_ORIGIN must be an HTTPS origin.');
-  for (const name of ['AWS_ENDPOINT', 'AWS_REGION', 'AWS_BUCKET', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'SMTP_HOST', 'SMTP_FROM']) this.required(name);
+  for (const name of ['AWS_ENDPOINT', 'AWS_REGION', 'AWS_BUCKET', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'RESEND_API_KEY', 'RESEND_FROM']) this.required(name);
   if (new URL(this.required('AWS_ENDPOINT')).protocol !== 'https:' && !this.test) throw new Error('AWS_ENDPOINT requires HTTPS.');
  }
 }

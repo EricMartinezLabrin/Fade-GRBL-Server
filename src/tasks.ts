@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import nodemailer from 'nodemailer';
+import { ResendMailer } from './mail';
 import { Db, Tx } from './db';
 import { Secrets } from './security';
 import { Config } from './config';
@@ -8,7 +8,7 @@ import { ObjectStore } from './storage';
 @Injectable()
 export class Tasks implements OnModuleInit,OnModuleDestroy {
  private timer?:NodeJS.Timeout;private running=false;private readonly worker=randomUUID();
- constructor(private readonly db:Db,private readonly secrets:Secrets,private readonly config:Config,private readonly storage:ObjectStore) {}
+ constructor(private readonly db:Db,private readonly secrets:Secrets,private readonly config:Config,private readonly storage:ObjectStore,private readonly mail:ResendMailer) {}
  onModuleInit() { if(!this.config.test && this.config.env.JOBS_ENABLED!=='false') {this.timer=setInterval(()=>{void this.tick().catch(()=>undefined);},2000);this.timer.unref();} }
  onModuleDestroy() {if(this.timer) clearInterval(this.timer);}
  async enqueue(tx:Tx,kind:string,payload:unknown,availableAt=new Date()) {
@@ -43,8 +43,7 @@ export class Tasks implements OnModuleInit,OnModuleDestroy {
    try {
     const payload=JSON.parse(this.secrets.open(task.encryptedPayload,'task:'+task.id)) as {to?:string;subject?:string;text?:string;key?:string};
     if(task.kind==='mail') {
-     const mail=nodemailer.createTransport({host:this.config.required('SMTP_HOST'),port:this.config.int('SMTP_PORT',587),secure:this.config.env.SMTP_SECURE==='true',auth:this.config.env.SMTP_USER?{user:this.config.env.SMTP_USER,pass:this.config.required('SMTP_PASSWORD')}:undefined,connectionTimeout:10000,socketTimeout:30000});
-     try {await mail.sendMail({from:this.config.required('SMTP_FROM'),to:payload.to,subject:payload.subject,text:payload.text});} finally {mail.close();}
+     await this.mail.send(task.id,payload);
     } else if(task.kind==='gc') {
      const key=payload.key!;
      const referenced=await this.db.library.count({where:{objectKey:key}})+await this.db.design.count({where:{OR:[{svgKey:key},{thumbnailKey:key}]}});

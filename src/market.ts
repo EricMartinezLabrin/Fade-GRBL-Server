@@ -8,7 +8,8 @@ import { ObjectStore, objectKey } from './storage';
 import { Tasks } from './tasks';
 import { SvgProcessor } from './svg';
 import { Config, LICENSE, LICENSE_TEXT } from './config';
-import { ApiRequest, ApiError, requireFound, publicUser, Roles } from './wire';
+import { ApiError, requireFound, publicUser, Roles } from './wire';
+import type { ApiRequest } from './wire';
 import { PageDto, PublishDto, EditDesignDto, AcquireDto, VersionDto, ReportDto, ReasonDto, ResolveDto } from './dto';
 @Injectable()
 export class Market {

@@ -1,5 +1,5 @@
 import { Injectable, Controller, Post, Body, Req, HttpCode, Get, Patch, Query, Param, ParseUUIDPipe } from '@nestjs/common';
-import { Algorithm, hash as passwordHash, verify } from '@node-rs/argon2';
+import { hash as passwordHash, verify } from '@node-rs/argon2';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { User } from '@prisma/client';
 import { Db, Tx } from './db';
@@ -7,9 +7,12 @@ import { Config, token } from './config';
 import { Secrets, hash, normalized } from './security';
 import { Coordination } from './coordination';
 import { Tasks } from './tasks';
-import { ApiError, ApiRequest, Public, requireFound, privateUser, publicUser } from './wire';
+import { ApiError, Public, requireFound, privateUser, publicUser } from './wire';
+import type { ApiRequest } from './wire';
 import { RegisterDto, LoginDto, RefreshDto, ForgotDto, ResetDto, TokenDto, ProfileDto, PageDto } from './dto';
-export const hashPassword=(value:string)=>passwordHash(value,{algorithm:Algorithm.Argon2id,memoryCost:65536,timeCost:3,parallelism:1,outputLen:32});
+// @node-rs/argon2 declares Argon2id as 2 in an ambient const enum, which isolatedModules cannot access.
+const ARGON2ID = 2;
+export const hashPassword=(value:string)=>passwordHash(value,{algorithm:ARGON2ID,memoryCost:65536,timeCost:3,parallelism:1,outputLen:32});
 @Injectable()
 export class Auth {
  private readonly dummy=hashPassword('constant invalid login password');

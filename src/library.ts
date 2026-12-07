@@ -5,7 +5,8 @@ import { Secrets } from './security';
 import { Coordination } from './coordination';
 import { ObjectStore, objectKey } from './storage';
 import { Tasks } from './tasks';
-import { ApiError, ApiRequest, requireFound } from './wire';
+import { ApiError, requireFound } from './wire';
+import type { ApiRequest } from './wire';
 import { UploadDto, MetadataDto, VersionDto, PageDto } from './dto';
 const libraryModel=(r:Library)=>({id:r.id,title:r.title,tags:r.tags,description:null,category:null,updatedAt:r.updatedAt.toISOString(),version:r.version,acquisitionId:null,designId:null});
 @Injectable()
